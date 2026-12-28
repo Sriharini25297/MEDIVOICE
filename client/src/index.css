@@ -1,32 +1,294 @@
 @import "tailwindcss";
-/* stylelint-disable at-rule-no-unknown */
-@plugin "daisyui"; /* stylelint-disable-line at-rule-no-unknown */
+@plugin "daisyui";
 
+/* ---------- Theme colors (from your mockups) ---------- */
 @plugin "daisyui/theme" {
   name: "medivoice";
   default: true;
   color-scheme: light;
 
-  --color-primary: #0F766E;
+  --color-primary: #E8446D;          /* main pink: buttons, active tab, icons */
   --color-primary-content: #FFFFFF;
-  --color-secondary: #2563EB;
+  --color-secondary: #F2708F;        /* softer pink: Navigate button */
   --color-secondary-content: #FFFFFF;
-  --color-accent: #CCFBF1;
-  --color-accent-content: #0F172A;
-  --color-neutral: #0F172A;
+  --color-accent: #FDE4EA;           /* pale pink behind icons */
+  --color-accent-content: #BE2D54;
+  --color-neutral: #BE2D54;          /* deep rose headings */
   --color-neutral-content: #FFFFFF;
 
   --color-base-100: #FFFFFF;
-  --color-base-200: #F8FAFC;
-  --color-base-300: #E2E8F0;
-  --color-base-content: #0F172A;
+  --color-base-200: #FFF3F6;
+  --color-base-300: #FBD9E2;
+  --color-base-content: #BE2D54;
 
-  --color-info: #2563EB;
-  --color-success: #16A34A;
-  --color-warning: #EA580C;
-  --color-error: #B91C1C;
+  --color-info: #E8446D;
+  --color-success: #F2708F;
+  --color-warning: #F7A8BC;
+  --color-error: #D63760;
 
-  --radius-box: 1rem;
+  --radius-box: 1.25rem;
   --radius-field: 0.75rem;
+  --radius-selector: 0.5rem;
 }
-/* stylelint-enable at-rule-no-unknown */
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Page background: soft pink fading to white ---------- */
+html, body, #root { min-height: 100%; }
+
+body {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  color: #BE2D54;
+  background: linear-gradient(180deg, #FFEFF3 0%, #FFF7F9 55%, #FFFFFF 100%) fixed;
+}
+
+input, textarea, select,
+.dropdown-content,
+.dropdown-content button {
+  color: #BE2D54;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #D98BA1;
+}
+
+.login-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(1.5rem, 5vw, 5rem);
+}
+
+.login-page::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: url('/login-reception.jpg') center / cover no-repeat;
+  opacity: 0.62;
+}
+
+.login-panel {
+  display: flex;
+  justify-content: center;
+}
+
+.login-form-wrap {
+  width: min(100%, 28rem);
+  animation: login-enter 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.login-brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.login-card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  box-shadow: 0 1.5rem 4rem rgba(190, 45, 84, 0.14);
+}
+
+.login-card button[type="submit"] {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.login-card button[type="submit"]:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0.65rem 1.25rem rgba(190, 45, 84, 0.2);
+}
+
+@keyframes login-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .login-page {
+    justify-content: center;
+  }
+
+  .login-panel {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-form-wrap {
+    animation: none;
+  }
+
+  .login-card button[type="submit"] {
+    transition: none;
+  }
+}
+
+/* ---------- Reusable MediVoice components ---------- */
+@layer components {
+
+  /* Top navigation bar */
+  .mv-nav {
+    background: #FFFFFF;
+    border-bottom: 1px solid #F6DCE3;
+  }
+  .mv-tab {
+    padding: 1.45rem 0.25rem;
+    font-weight: 500;
+    color: #BE2D54;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .mv-tab:hover { color: #E8446D; }
+  .mv-tab-active {
+    color: #E8446D;
+    border-bottom-color: #E8446D;
+  }
+
+  /* Page title: big, bold, deep rose */
+  .mv-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: #BE2D54;
+  }
+  .mv-subtitle { color: #D98BA1; margin-top: 0.35rem; }
+
+  /* White card with soft pink shadow */
+  .mv-card {
+    background: #FFFFFF;
+    border: 1px solid #FBE3E9;
+    border-radius: 1.25rem;
+    box-shadow: 0 6px 24px rgba(232, 68, 109, 0.08);
+  }
+
+  /* Pink-tinted info strip (patient details on the prescription page) */
+  .mv-card-tint {
+    background: linear-gradient(90deg, #FFF1F5 0%, #FFFFFF 100%);
+    border: 1px solid #FBDDE5;
+    border-radius: 1.25rem;
+  }
+
+  /* Circle behind icons */
+  .mv-icon-circle {
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 9999px;
+    background: #FDE4EA;
+    color: #E8446D;
+  }
+  .mv-icon-circle-lg { width: 4rem; height: 4rem; }
+
+  /* Buttons */
+  .mv-btn-solid {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.8rem 1.5rem;
+    border-radius: 0.85rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    background: #E8446D;
+    box-shadow: 0 6px 16px rgba(232, 68, 109, 0.28);
+    transition: background 0.15s, transform 0.1s;
+  }
+  .mv-btn-solid:hover { background: #D63760; }
+  .mv-btn-solid:active { transform: scale(0.98); }
+  .mv-btn-solid:disabled { background: #F7A8BC; box-shadow: none; cursor: not-allowed; }
+
+  .mv-btn-soft {            /* lighter pink, like "Navigate" */
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    background: #F2708F;
+    transition: background 0.15s;
+  }
+  .mv-btn-soft:hover { background: #E8557B; }
+
+  .mv-btn-outline {         /* white with pink border, like "Cancel" and "Edit" */
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    color: #E8446D;
+    background: #FFFFFF;
+    border: 1.5px solid #E8446D;
+    transition: background 0.15s;
+  }
+  .mv-btn-outline:hover { background: #FFF1F5; }
+
+  /* Small rounded label, e.g. "Captured from patient voice" */
+  .mv-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #D63760;
+    background: #FDE4EA;
+  }
+
+  /* Table with pink header row (prescription page) */
+  .mv-table {
+    background: #FFFFFF;
+    border: 1px solid #FBDDE5;
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+  .mv-table-head { background: #FFF0F4; color: #BE2D54; font-weight: 500; }
+  .mv-table-row { border-top: 1px solid #FBE3E9; }
+
+  /* Big microphone button with a pulsing ring */
+  .mv-mic {
+    position: relative;
+    width: 7rem;
+    height: 7rem;
+    display: grid;
+    place-items: center;
+    border-radius: 9999px;
+    color: #FFFFFF;
+    background: linear-gradient(145deg, #F78CA7 0%, #E8446D 100%);
+    box-shadow: 0 12px 30px rgba(232, 68, 109, 0.35);
+    transition: transform 0.15s;
+  }
+  .mv-mic:hover { transform: scale(1.04); }
+  .mv-mic-listening::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 3px solid #E8446D;
+    animation: mv-pulse 1.4s ease-out infinite;
+  }
+
+  /* Queue status pills (same colors everywhere in the app) */
+  .mv-status { display: inline-flex; align-items: center; gap: 0.4rem;
+               padding: 0.35rem 0.9rem; border-radius: 9999px;
+               font-size: 0.85rem; font-weight: 600; }
+  .mv-status-waiting  { background: #FDE4EA; color: #BE2D54; }
+  .mv-status-called   { background: #F2708F; color: #FFFFFF; }
+  .mv-status-missed   { background: #FDE4EA; color: #BE2D54; }
+  .mv-status-treated  { background: #F2708F; color: #FFFFFF; }
+  .mv-status-ready    { background: #FDE4EA; color: #BE2D54; }
+}
+
+@keyframes mv-pulse {
+  0%   { transform: scale(1);   opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
+}

@@ -5,6 +5,6 @@ const router = express.Router();
 
 router.post('/register',register);
 router.post('/login',login);
-router.get('/getMe',auth(),getMe);
+router.get('/me',auth(),getMe);
 router.post('/change-password',auth(),changePassword);
 module.exports = router;
