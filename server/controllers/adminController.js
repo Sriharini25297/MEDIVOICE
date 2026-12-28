@@ -4,6 +4,7 @@ const Doctor = require('../models/doctorModel.js');
 const User = require('../models/userModel.js');
 
 // POST /api/admin/doctors
+// POST /api/admin/doctors
 const createDoctor = async (req, res) => {
   try {
     const { name, email, phone, specialty, roomNumber, experience } = req.body;
@@ -12,14 +13,27 @@ const createDoctor = async (req, res) => {
       return res.status(400).json({ message: 'Name, email, specialty and room are required' });
     }
 
+    const room = String(roomNumber).trim().toUpperCase();
+    if (!room) {
+  return res.status(400).json({ message: 'Room number cannot be empty' });
+}
+    // 1. email must be new
     const exists = await User.findOne({ email: email.toLowerCase() });
     if (exists) {
       return res.status(409).json({ message: 'User already registered' });
     }
 
+    // 2. room must be free (checked BEFORE creating the user)
+    const roomTaken = await Doctor.findOne({ roomNumber: room }).populate('userId', 'name');
+    if (roomTaken) {
+      return res.status(409).json({
+        message: `Room ${room} is already assigned to ${roomTaken.userId?.name || 'another doctor'}`,
+      });
+    }
+
     const tempPassword = crypto.randomBytes(4).toString('hex');
 
-    const user = await User.create({            // await added
+    const user = await User.create({
       name,
       email,
       phone,
@@ -32,20 +46,23 @@ const createDoctor = async (req, res) => {
       const doctor = await Doctor.create({
         userId: user._id,
         specialty,
-        roomNumber,
+        roomNumber: room,
         experience,
       });
       return res.status(201).json({ doctor, tempPassword });
     } catch (err) {
-      await User.findByIdAndDelete(user._id);   // undo, so no half-created doctor
+      await User.findByIdAndDelete(user._id); // undo, so no half-created doctor
       throw err;
     }
   } catch (err) {
+    // safety net: two requests for the same room at the same moment
+    if (err.code === 11000 && err.keyPattern?.roomNumber) {
+      return res.status(409).json({ message: 'That room is already assigned to another doctor' });
+    }
     console.error('Create doctor error:', err);
     res.status(500).json({ message: 'Internal server error' });
   }
 };
-
 // POST /api/admin/pharmacists
 const createPharmacist = async (req, res) => {
   try {
